@@ -223,11 +223,9 @@ bool CollabDashboard::init() {
 
     addChildAtPosition(title, Anchor::Top, { 0.0f, -1.0f * (title->getScaledContentHeight() * 0.875f) }, false);
 
-    auto btnContainerLayout = ColumnLayout::create()
-                                  ->setGap(5.0f)
-                                  ->setAutoScale(false)
-                                  ->setAutoGrowAxis(1.25f)
-                                  ->setAxisReverse(true);
+    auto btnContainerLayout = cw::layout::createColumn(5.0f, true)
+                                  ->setMainAxisAlignment(MainAxisAlignment::End)
+                                  ->setCrossAxisAlignment(CrossAxisAlignment::End);
 
     auto btnContainer = CCNode::create();
     btnContainer->setID("social-button-menu");
@@ -241,14 +239,14 @@ bool CollabDashboard::init() {
             "kofi-btn",
             "gift.png"_gode,
             [](auto) {
-                openSupportPopup(Mod::get());
+                cw::popups::showSupport();
             },
         },
         cw::LinkButton{
             "discord-btn",
             "gj_discordIcon_001.png",
             [](auto) {
-                createQuickPopup(
+                cw::showAlert(
                     "Discord Community",
                     "Join <cd>Cheeseworks</c>'s <cb>Discord server</c>?\n"
                     "<cs>Get help, report bugs, and chat with other players!</c>",
@@ -312,9 +310,9 @@ bool CollabDashboard::init() {
         menuContainer->addChildAtPosition(db.menu, Anchor::Center);
     };
 
-    auto tabContainerLayout = RowLayout::create()
-                                  ->setGap(15.0f)
-                                  ->setDefaultScaleLimits(0.125f, 0.825f);
+    auto tabContainerLayout = cw::layout::createRow(15.0f)
+                                  ->setMainAxisScaling(AxisScaling::Scale)
+                                  ->setMaxRelativeScale(0.875f);
 
     auto tabContainer = CCNode::create();
     tabContainer->setID("tab-container");
@@ -370,7 +368,13 @@ bool CollabDashboard::init() {
 
     tabContainer->updateLayout();
 
-    cw::addHelpButton(this, "This is your <cg>Level Collab dashboard</c>, you can <cy>manage your own level collaborations</c> or <cy>review invites from others</c>.", false, 0.875f, { -7.5f, -7.5f });
+    cw::addHelpButton(
+        this,
+        "This is your <cg>Level Collab dashboard</c>, you can <cy>manage your own level collaborations</c> or <cy>review invites from others</c>.",
+        false,
+        0.875f,
+        { -7.5f, -7.5f }
+    );
 
     switchMenu(CollabMenuType::Invites);
 

@@ -101,17 +101,31 @@ bool CollabInviteeCell::init(GJUserScore* user, std::optional<Collaboration> con
 
     setAnchorPoint(cw::anchor::center);
     ignoreAnchorPointForPosition(false);
-    setContentSize({ width, 40.0f });
+    setContentSize({ width, 30.0f });
+
+    cue::attachBackground(
+        this,
+        {
+            .opacity = 250,
+            .sidePadding = 0.0f,
+            .verticalPadding = 0.0f,
+            .texture = "black-square.png"_gode,
+            .id = "",
+        }
+    );
 
     auto icon = ui::createPlayerIconFromScore(user);
     icon->setID("player-icon");
 
-    addChildAtPosition(icon, Anchor::Left, { -20.0f, 0.0f });
+    cue::rescaleToMatch(icon, 20.0f);
+
+    addChildAtPosition(icon, Anchor::Left, { (icon->getScaledContentWidth() / 2.0f) + 2.5f, 0.0f });
 
     auto name = cw::createProfileBtn(user);
-    name->setScale(std::min(0.625f, name->getScaledContentWidth() / (getContentWidth() - 125.0f)));
 
-    addChildAtPosition(name, Anchor::Left, { 50.0f + (name->getScaledContentWidth() / 2.0f), 0.0f });
+    limitNodeWidth(name, getContentWidth() - 40.0f, 0.5f, 0.125f);
+
+    addChildAtPosition(name, Anchor::Left, { 27.5f + (name->getScaledContentWidth() / 2.0f), 0.0f });
 
     if (collab.has_value()) {
     } else {
@@ -132,14 +146,8 @@ CollabInviteeCell* CollabInviteeCell::create(GJUserScore* user, std::optional<Co
 }
 
 Collaboration::ServerResult CollabManagerPopup::loadCollab() {
-    // pre server code
-
-    auto arcwf = Collaborator::create(7689052, 53843371, "ArcticWoof", CollaboratorIcon::create(290, IconType::Cube, 83, 12, 3, true), CollaboratorType::Decoration);
-
-    auto cwrks = Collaborator::create(6408873, 25777059, "Cheeseworks", CollaboratorIcon::create(28, IconType::Cube, 94, 98, 12, true), CollaboratorType::Gameplay);
-    auto eri = Collaborator::create(1941705, 10709102, "Eugene", CollaboratorIcon::create(370, IconType::Cube, 21, 3, 3, true), CollaboratorType::SpecialThanks);
-
-    co_return Ok(Collaboration::create(1, 104663075, "Seven Run", std::move(arcwf), { std::move(cwrks), std::move(eri) }));
+    // pre-server code
+    co_return Ok(*CollaborationManager::get()->getCollabForLevel(104663075).unwrap());
 }
 
 bool CollabManagerPopup::init(GJGameLevel* level) {
@@ -161,11 +169,11 @@ bool CollabManagerPopup::init(GJGameLevel* level) {
 
     m_mainLayer->addChildAtPosition(m_loading, Anchor::Center);
 
-    m_friendList = ScrollLayer::create({ m_mainLayer->getContentWidth() * 0.425f, m_mainLayer->getContentHeight() - 50.0f });
+    m_friendList = ScrollLayer::create({ m_mainLayer->getContentWidth() * 0.475f, m_mainLayer->getContentHeight() - 65.0f });
     m_friendList->setID("friends-list");
     m_friendList->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout());
 
-    m_mainLayer->addChildAtPosition(m_friendList, Anchor::Left, { m_friendList->getScaledContentWidth() * 0.475f, 0.0f });
+    m_mainLayer->addChildAtPosition(m_friendList, Anchor::Left, { m_friendList->getScaledContentWidth() * 0.55f, -20.0f });
 
     m_friendList->m_contentLayer->updateLayout();
 
@@ -175,13 +183,19 @@ bool CollabManagerPopup::init(GJGameLevel* level) {
             m_loading->setVisible(false);
 
             if (res.isErr()) return log::error("{}", res.unwrapErr());
+            log::info("Fetched collab for '{}'", res.unwrap().getLevelName());
 
-            cw::DelegateDirector::get()->getUserList(UserListType::Friends, [this, collab = std::move(res).unwrap()](Result<CCArrayExt<GJUserScore>> res) {
-                if (res.isErr()) return log::error("{}", res.unwrapErr());
+            cw::DelegateDirector::get()->getUserList(UserListType::Friends, [self = WeakRef(this), collab = std::move(res).unwrap()](Result<CCArrayExt<GJUserScore>> res) {
+                if (auto s = self.lock()) {
+                    if (res.isErr()) return log::error("{}", res.unwrapErr());
 
-                for (auto const& fren : std::move(res).unwrap()) {
-                    m_friendList->m_contentLayer->addChild(CollabInviteeCell::create(fren, collab, m_friendList->getScaledContentWidth()));
-                };
+                    for (auto const& fren : std::move(res).unwrap()) {
+                        s->m_friendList->m_contentLayer->addChild(CollabInviteeCell::create(fren, collab, s->m_friendList->getScaledContentWidth()));
+                    };
+
+                    s->m_friendList->m_contentLayer->updateLayout();
+                    s->m_friendList->scrollToTop();
+                }
             });
         }
     );

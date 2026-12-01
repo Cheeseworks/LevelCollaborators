@@ -6,7 +6,7 @@ module;
 
 export module cw.lvlcollab.ui.CollabPopup;
 
-export namespace cw::lvlcollab {
+export namespace cw::lvlcollab::ui {
     class CollabPopupCell final : public cocos2d::CCNode {
     protected:
         bool init(Collaborator const& collaber, bool owner, float width);

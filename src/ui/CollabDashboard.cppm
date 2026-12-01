@@ -6,7 +6,7 @@ module;
 
 export module cw.lvlcollab.ui.CollabDashboard;
 
-export namespace cw::lvlcollab {
+export namespace cw::lvlcollab::ui {
     enum class CollabMenuType : uint8_t {
         Invites,
         Manage,

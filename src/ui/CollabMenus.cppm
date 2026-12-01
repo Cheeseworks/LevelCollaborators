@@ -6,7 +6,7 @@ module;
 
 export module cw.lvlcollab.ui.CollabMenus;
 
-export namespace cw::lvlcollab {
+export namespace cw::lvlcollab::ui {
     class CollabCell final : public cocos2d::CCNode {
     protected:
         bool init(Collaboration const& collab, float width, bool invite);
@@ -21,6 +21,14 @@ export namespace cw::lvlcollab {
 
     public:
         static CollabLevelCell* create(GJGameLevel* level, float width);
+    };
+
+    class CollabInviterPopup final : public geode::Popup {
+    protected:
+        bool init(GJUserScore* user, GJGameLevel* level, std::optional<Collaboration> const& collab);
+
+    public:
+        static CollabInviterPopup* create(GJUserScore* user, GJGameLevel* level, std::optional<Collaboration> const& collab = std::nullopt);
     };
 
     class CollabInviteeCell final : public cocos2d::CCNode {
