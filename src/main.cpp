@@ -203,3 +203,7 @@ void fetch::getUserByUsername(std::string_view username, CopyableFunction<void(R
         }
     );
 }
+
+$on_mod(Loaded) {
+    (void)Mod::get()->registerCustomSettingType("kofi", &cw::KofiSettingV3::parse);
+}

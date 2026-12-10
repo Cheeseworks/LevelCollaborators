@@ -31,5 +31,11 @@
     "dependencies": {
         "geode.node-ids": ">=1.23.0"
     },
+    "settings": {
+        "kofi": {
+            "type": "custom:kofi",
+            "name": " "
+        }
+    },
     "early-load": false
 }
